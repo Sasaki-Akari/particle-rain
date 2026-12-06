@@ -200,7 +200,7 @@ public class WidgetUtil {
                 if (field.isAnnotationPresent(NoSubMenu.class)) {
                     addListOptions(screen, (List<?>)currentValue, listType);
                 } else {
-                    screen.addRow(WidgetUtil.getButton(Component.translatable(name).append("..."), (bttn) ->
+                    screen.addRow(WidgetUtil.getButton(Component.translatable(name), (bttn) ->
                             Minecraft.getInstance().setScreen(new ConfigScreen(
                                     screen.getFreshScreen(),
                                     currentValue,
@@ -235,8 +235,9 @@ public class WidgetUtil {
 
     private static <T> void setConfigField(Object config, Field field, T value) {
         try {
+            Object oldValue = field.get(config);
             field.set(config, value);
-            if (field.isAnnotationPresent(OnChange.class)) {
+            if (oldValue != value && field.isAnnotationPresent(OnChange.class)) {
                 final OnChange onChange = field.getAnnotation(OnChange.class);
                 ((Runnable) onChange.value().getConstructors()[0].newInstance()).run();
             }
@@ -281,6 +282,7 @@ public class WidgetUtil {
                                 if (result) VersionUtil.openUri((URI) currentValue);
                                 Minecraft.getInstance().setScreen(screen);
                                 },
+                            //~ if >=26.3 'currentValue.toString()' -> 'URI.create(currentValue.toString())'
                             currentValue.toString(),
                             true
             )))};
@@ -288,7 +290,7 @@ public class WidgetUtil {
             return getHexColor(name, currentValue, onValueChange, valueFormatter);
         } else if (type.getFields().length > 0) {
             return new AbstractWidget[]{
-                    WidgetUtil.getButton(Component.translatable(name).append("..."), (bttn)->
+                    WidgetUtil.getButton(Component.translatable(name), (bttn)->
                             Minecraft.getInstance().setScreen(new ConfigScreen(
                                     screen,
                                     currentValue,

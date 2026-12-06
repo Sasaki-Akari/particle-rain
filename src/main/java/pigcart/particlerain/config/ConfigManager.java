@@ -4,7 +4,6 @@ import com.google.gson.*;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import pigcart.particlerain.ParticleRain;
-import pigcart.particlerain.config.gui.ConfigScreen;
 import pigcart.particlerain.config.gui.MainConfigScreen;
 
 import java.io.*;
@@ -12,12 +11,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class ConfigManager {
-    public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    static final String CONFIG_PATH = "config/particlerain/config.json";
-    public static ConfigData config;
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final String CONFIG_PATH = "config/particlerain/config.json";
+    private static ConfigData config;
 
     public static Screen screenPlease(Screen lastScreen) {
-        return new MainConfigScreen(lastScreen, config, getDefaultConfig(), Component.translatable("particlerain.title"));
+        return new MainConfigScreen(lastScreen, getConfig(), getDefaultConfig(), Component.translatable("particlerain.title"));
+    }
+
+    public static ConfigData getConfig() {
+        if (config == null) load(); // in some cases on forge mixins seem to apply before the mod is initialized
+        return config;
     }
 
     public static ConfigData getDefaultConfig() {
@@ -25,6 +29,7 @@ public class ConfigManager {
     }
 
     public static void load() {
+        ParticleRain.LOGGER.info("Loading config");
         File file = new File(CONFIG_PATH);
         if (file.exists()) {
             try (FileReader reader = new FileReader(file)) {
@@ -39,11 +44,13 @@ public class ConfigManager {
             config = getDefaultConfig();
             save();
         }
-        if (config.configVersion < getDefaultConfig().configVersion) {
+        if (getConfig().configVersion < getDefaultConfig().configVersion) {
             ParticleRain.LOGGER.info("Overwriting old config file");
+            //ParticleLoader.resetParticleConfig = true;
             config = getDefaultConfig();
             save();
         }
+       getConfig().updateTransientVariables();
     }
 
     public static void save() {
@@ -53,7 +60,8 @@ public class ConfigManager {
             ParticleRain.LOGGER.error("Couldn't create directory 'config/particlerain/'", e);
         }
         try (FileWriter writer = new FileWriter(CONFIG_PATH)) {
-            GSON.toJson(config, writer);
+           getConfig().updateTransientVariables();
+            GSON.toJson(getConfig(), writer);
         } catch (IOException e) {
             ParticleRain.LOGGER.error("Couldn't save config", e);
         }

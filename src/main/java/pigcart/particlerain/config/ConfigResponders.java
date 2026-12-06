@@ -68,7 +68,7 @@ public class ConfigResponders {
 
     public static class ReloadResources implements Runnable {
         public void run() {
-            Minecraft.getInstance().reloadResourcePacks();
+            ConfigScreen.shouldReloadResources = true;
         }
     }
 
@@ -80,6 +80,7 @@ public class ConfigResponders {
 
     public static class RefreshScreen implements Runnable {
         public void run() {
+            //~ if >=26.2 'screen' -> 'gui.screen()'
             ((ConfigScreen)Minecraft.getInstance().screen).refresh();
         }
     }
@@ -110,41 +111,53 @@ public class ConfigResponders {
         }
     }
 
-    public static class ParticleIsCustomAndAlsoUsesCustomTint implements Function<Object, Boolean> {
+    public static class ParticleUsesCustomTint implements Function<Object, Boolean> {
         public Boolean apply(Object context) {
             ParticleData ctx = (ParticleData) context;
-            return ctx.tintType.equals(ParticleData.TintType.CUSTOM) && new ParticleIsCustom().apply(context);
+            return ctx.tintType.equals(ParticleData.TintType.CUSTOM);
         }
     }
 
-    /// returns true when this particle is instantiated via the CustomParticle class,
-    /// or false if a preset from minecraft's registry is used
     public static class ParticleIsCustom implements Function<Object, Boolean> {
         public Boolean apply(Object context) {
             ParticleData ctx = (ParticleData) context;
-            return !ctx.usePresetParticle;
+            return ctx.particleStyle == ParticleData.ParticleStyle.CUSTOM;
         }
     }
 
     public static class ParticleNotCustom implements Function<Object, Boolean> {
         public Boolean apply(Object context) {
             ParticleData ctx = (ParticleData) context;
-            return ctx.usePresetParticle;
+            return ctx.particleStyle != ParticleData.ParticleStyle.CUSTOM;
+        }
+    }
+
+    public static class ParticleIsRegistered implements Function<Object, Boolean> {
+        public Boolean apply(Object context) {
+            ParticleData ctx = (ParticleData) context;
+            return ctx.particleStyle == ParticleData.ParticleStyle.REGISTERED;
+        }
+    }
+
+    public static class ParticleNotRegistered implements Function<Object, Boolean> {
+        public Boolean apply(Object context) {
+            ParticleData ctx = (ParticleData) context;
+            return ctx.particleStyle != ParticleData.ParticleStyle.REGISTERED;
         }
     }
 
     /// returns true if this particle was not loaded by a resource pack
-    public static class ParticleIsNotDefault implements Function<Object, Boolean> {
+    public static class ParticleNotDefault implements Function<Object, Boolean> {
         public Boolean apply(Object context) {
             ParticleData ctx = (ParticleData) context;
             return !ParticleLoader.packParticles.containsKey(ctx.id);
         }
     }
 
-    public static class UsingCustomTint implements Function<Object, Boolean> {
+    public static class ParticleIsBlock implements Function<Object, Boolean> {
         public Boolean apply(Object context) {
             ParticleData ctx = (ParticleData) context;
-            return ctx.tintType == ParticleData.TintType.CUSTOM;
+            return ctx.particleStyle == ParticleData.ParticleStyle.BLOCK_MODEL;
         }
     }
 }

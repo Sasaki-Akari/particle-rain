@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -30,6 +31,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 *///?}
 //? >=1.21.9 {
 /*import net.minecraft.data.AtlasIds;
+import pigcart.particlerain.config.ParticleData;
 *///?} else {
 import pigcart.particlerain.mixin.access.ParticleEngineAccessor;
 //?}
@@ -43,18 +45,25 @@ import java.util.stream.Stream;
 
 public class VersionUtil {
 
-    public static boolean shadersEnabled() {
-        return irisLoaded() && net.irisshaders.iris.api.v0.IrisApi.getInstance().isShaderPackInUse();
-
+    public static void hotbarMessage(Object o) {
+        hotbarMessage(Component.literal(String.valueOf(o)));
     }
-    public static boolean irisLoaded() {
+    public static void hotbarMessage(Component component) {
+        //? >=26.2 {
+        /*Minecraft.getInstance().gui.hud.setOverlayMessage(component, false);
+         *///?} else {
+        Minecraft.getInstance().gui.setOverlayMessage(component, false);
+        //?}
+    }
+
+    public static boolean isModLoaded(String modid) {
         return  //? forge {
-                /*net.minecraftforge.fml.ModList.get().isLoaded("oculus");
+                /*net.minecraftforge.fml.ModList.get().isLoaded(modid);
                  *///?} else if neoforge {
-                /*net.neoforged.fml.ModList.get().isLoaded("iris");
+                /*net.neoforged.fml.ModList.get().isLoaded(modid);
                  *///?} else {
-                net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
-                //?}
+                net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(modid);
+        //?}
     }
 
     @SuppressWarnings("removal")
@@ -71,6 +80,14 @@ public class VersionUtil {
         return new ResourceLocation(ResourceLocation.DEFAULT_NAMESPACE, path);
         //?} else {
         /*return ResourceLocation.withDefaultNamespace(path);
+        *///?}
+    }
+    @SuppressWarnings("removal")
+    public static ResourceLocation getId(String namespace, String path) {
+        //? if <=1.20.1 {
+        return new ResourceLocation(namespace, path);
+         //?} else {
+        /*return ResourceLocation.fromNamespaceAndPath(namespace, path);
         *///?}
     }
 
@@ -198,10 +215,26 @@ public class VersionUtil {
         //?}
     }
 
+    public static int getMaxY(Level level) {
+        //? if >=1.21.9 {
+        /*return level.getMaxY();
+        *///?} else {
+        return 255;
+        //?}
+    }
+
+    public static int getMinY(Level level) {
+        //? if >=1.21.9 {
+        /*return level.getMinY();
+        *///?} else {
+        return -64;
+        //?}
+    }
+
     public static TextureAtlasSprite getSprite(ResourceLocation id) {
         //? if >= 1.21.9 {
         /*return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES).getSprite(id);
-         *///?} else {
+        *///?} else {
         return ((ParticleEngineAccessor) Minecraft.getInstance().particleEngine).getTextureAtlas().getSprite(id);
         //?}
     }
@@ -214,8 +247,22 @@ public class VersionUtil {
         //?}
     }
 
+    public static float getFOV() {
+        Options options = Minecraft.getInstance().options;
+        float fov = options.fov().get();
+        //? >=1.21.9 {
+        /*boolean firstPerson = options.getCameraType().isFirstPerson();
+        float effectScale = options.fovEffectScale().get().floatValue();
+        return fov * Minecraft.getInstance().player.getFieldOfViewModifier(firstPerson, effectScale);
+        *///?} else {
+        return fov * Minecraft.getInstance().player.getFieldOfViewModifier();
+        //?}
+    }
+
     public static void openUri(URI uri) {
-        //? >=1.21.11 {
+        //? >= 26.3 {
+        /*com.mojang.blaze3d.Blaze3D.openUri(uri);
+        *///?} >=1.21.11 {
         /*net.minecraft.util.Util.getPlatform().openUri(uri);
         *///?} else {
         net.minecraft.Util.getPlatform().openUri(uri);
@@ -238,9 +285,9 @@ public class VersionUtil {
          //?}
     }
 
-    public static Color getFogColor(Level level, BlockPos pos) {
+    public static Color getBiomeFogColor(Level level, BlockPos pos) {
         //? >=1.21.11 {
-        /*return new Color(12112639);
+        /*return new Color(0xB9D3FB);
         // environment values change dramatically at night. looks weird on particles. idk how to target only the day value.
         //return new Color(level.environmentAttributes().getValue(EnvironmentAttributes.FOG_COLOR, pos));
         *///?} else {
@@ -249,7 +296,9 @@ public class VersionUtil {
     }
 
     static void addChatMsg(String message) {
-        //? >=26.1 {
+        //? >=26.2 {
+        /*Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal(message));
+         *///?} >=26.1 {
         /*Minecraft.getInstance().gui.getChat().addClientSystemMessage(Component.literal(message));
          *///?} else {
         Minecraft.getInstance().gui.getChat().addMessage(Component.literal(message));

@@ -35,8 +35,8 @@
     "fabric-api": "*",
     "minecraft": "${version_range}"
   },
-  "breaks": {
-    "asyncparticles": "*"
+  "suggests": {
+    "windlink": "*"
   },
   "custom": {
     "modmenu": {

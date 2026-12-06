@@ -9,12 +9,14 @@
   "client": [
     ${ RegistrySyncManagerMixin }
     ${ TextureSheetParticleMixin }
-    ${ DripParticleMixin }
-    ${ WaterFallProviderMixin }
-    ${ WaterHangProviderMixin }
+    "tint.DripParticleMixin",
     "AbstractWidgetMixin",
     "WeatherDataMixin",
+    "access.BlockDisplayAccessor",
+    "access.ClientLevelAccessor",
+    "access.DisplayAccessor",
     "access.NativeImageAccessor",
+    "access.ParticleAccessor",
     "access.ParticleEngineAccessor",
     "access.SingleQuadParticleAccessor",
     "render.ClientLevelMixin",

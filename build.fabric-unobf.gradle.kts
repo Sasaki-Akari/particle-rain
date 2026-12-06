@@ -2,10 +2,10 @@ plugins {
     id("net.fabricmc.fabric-loom")
 }
 
-val minecraft = property("deps.minecraft") as String;
+fun prop(name: String) = sc.properties[name]
+val minecraft = prop("deps.minecraft");
 
 tasks.named<ProcessResources>("processResources") {
-    fun prop(name: String) = project.property(name) as String
 
     val props = HashMap<String, String>().apply {
         this["mod_id"] =        prop("mod.id")
@@ -25,9 +25,6 @@ tasks.named<ProcessResources>("processResources") {
         // insert version-specific mixins
         this["RegistrySyncManagerMixin" ] = if (sc.current.parsed  > "1.20.1") "\"fabric.RegistrySyncManagerMixin\"," else ""
         this["TextureSheetParticleMixin"] = if (sc.current.parsed  < "1.21.9") "\"tint.TextureSheetParticleMixin\"," else ""
-        this["DripParticleMixin"        ] = if (sc.current.parsed  < "1.21.9") "\"tint.DripParticleMixin\"," else ""
-        this["WaterFallProviderMixin"   ] = if (sc.current.parsed >= "1.21.9") "\"tint.WaterFallProviderMixin\"," else ""
-        this["WaterHangProviderMixin"   ] = if (sc.current.parsed >= "1.21.9") "\"tint.WaterHangProviderMixin\"," else ""
     }
 
     filesMatching(listOf("fabric.mod.json", "${prop("mod.id")}.mixins.json")) {
@@ -35,8 +32,8 @@ tasks.named<ProcessResources>("processResources") {
     }
 }
 
-version = "${property("mod.version")}+${minecraft}-fabric"
-base.archivesName = property("mod.id") as String
+version = "${prop("mod.version")}+${minecraft}-fabric"
+base.archivesName = prop("mod.id")
 
 repositories {
     mavenLocal()
@@ -45,19 +42,20 @@ repositories {
 }
 
 loom {
-    val accesswidener = rootProject.file("src/main/resources/${property("mod.id")}.unobf.accesswidener")
+    val accesswidener = rootProject.file("src/main/resources/${prop("mod.id")}.unobf.accesswidener")
     if (accesswidener.exists()) {
         accessWidenerPath = accesswidener
     }
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${property("deps.minecraft")}")
+    minecraft("com.mojang:minecraft:${prop("deps.minecraft")}")
 
-    implementation("net.fabricmc:fabric-loader:${property("deps.fabric-loader")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric-api")}")
-    compileOnly("com.terraformersmc:modmenu:${property("deps.modmenu")}")
-    compileOnly("maven.modrinth:iris:${property("deps.iris")}")
+    implementation("net.fabricmc:fabric-loader:${prop("deps.fabric-loader")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
+    compileOnly("com.terraformersmc:modmenu:${prop("deps.modmenu")}")
+    compileOnly("maven.modrinth:iris:${prop("deps.iris")}")
+    //implementation("maven.modrinth:sodium:mc26.3-0.9.3-beta.1-fabric")
 }
 
 tasks {
@@ -68,7 +66,7 @@ tasks {
     register<Copy>("buildAndCollect") {
         group = "build"
         from(jar.map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+        into(rootProject.layout.buildDirectory.file("libs/${prop("mod.version")}"))
         dependsOn("build")
     }
 }

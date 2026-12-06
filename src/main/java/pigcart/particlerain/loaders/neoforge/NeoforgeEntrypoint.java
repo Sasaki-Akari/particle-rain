@@ -32,9 +32,6 @@ public class NeoforgeEntrypoint {
 
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, ParticleRain.MOD_ID);
 
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHRUB = registerParticle("shrub");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MIST = registerParticle("mist");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIPPLE = registerParticle("ripple");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STREAK = registerParticle("streak");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> registerParticle(String name) {
@@ -52,28 +49,22 @@ public class NeoforgeEntrypoint {
 
     public static void onRegisterParticleProviders(RegisterParticleProvidersEvent event) {
         //TODO
-        event.registerSpriteSet(SHRUB.get(), ShrubParticle.Provider::new);
-        event.registerSpriteSet(MIST.get(), MistParticle.Provider::new);
-        event.registerSpriteSet(RIPPLE.get(), RippleParticle.Provider::new);
         event.registerSpriteSet(STREAK.get(), StreakParticle.Provider::new);
-        ParticleRain.SHRUB = SHRUB.get();
-        ParticleRain.MIST = MIST.get();
-        ParticleRain.RIPPLE = RIPPLE.get();
         ParticleRain.STREAK = STREAK.get();
     }
 
     public static void onRegisterReloadListeners(
             //? >=1.21.4 {
-            net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event
-            //?} else {
-            /^net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event
-            ^///?}
+            /^net.neoforged.neoforge.client.event.AddClientReloadListenersEvent event
+            ^///?} else {
+            net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent event
+            //?}
     ) {
         //? >=1.21.4 {
-        event.addListener(VersionUtil.getId("reload"),
-        //?} else {
-        /^event.registerReloadListener(
-        ^///?}
+        /^event.addListener(VersionUtil.getId("reload"),
+        ^///?} else {
+        event.registerReloadListener(
+        //?}
             new SimplePreparableReloadListener<>() {
                 @Override
                 protected Object prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
@@ -87,6 +78,7 @@ public class NeoforgeEntrypoint {
     }
 
     public NeoforgeEntrypoint(IEventBus eventBus) {
+        //~ if >=1.21.9 'dist' -> 'getDist()'
         if (FMLEnvironment.dist.isDedicatedServer()) return;
 
         NeoForge.EVENT_BUS.addListener(NeoforgeEntrypoint::onTick);
